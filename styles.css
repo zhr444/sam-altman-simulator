@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-main: #08090c;
+      --bg-panel: #101218;
+      --bg-card: #151821;
+      --border-subtle: #232836;
+      --border-bright: #343b4f;
+      --accent-red: #dc4c4c;
+      --accent-amber: #e5a93c;
+      --accent-green: #3ecf8e;
+      --accent-blue: #4f8ff7;
+      --text-primary: #eef0f4;
+      --text-muted: #8b93a7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .subcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+    }
+
+    .btn-terminal {
+      background: #171b24;
+      border: 1px solid #2e3547;
+      color: #e6e9f0;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-terminal:hover:not(:disabled) {
+      background: #202634;
+      border-color: #4b556e;
+    }
+
+    .btn-terminal:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-terminal:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: rgba(220, 76, 76, 0.14);
+      border: 1px solid rgba(220, 76, 76, 0.55);
+      color: #ff8080;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(220, 76, 76, 0.25);
+      border-color: #f06060;
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: rgba(229, 169, 60, 0.14);
+      border: 1px solid rgba(229, 169, 60, 0.5);
+      color: #f5c96b;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: rgba(229, 169, 60, 0.24);
+      border-color: #f5c96b;
+      color: #fff3d6;
+    }
+
+    .btn-green {
+      background: rgba(62, 207, 142, 0.13);
+      border: 1px solid rgba(62, 207, 142, 0.45);
+      color: #6ce5b0;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: rgba(62, 207, 142, 0.23);
+      border-color: #6ce5b0;
+      color: #ffffff;
+    }
+
+    .lang-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border: 1px solid #262b38;
+      background: #11141b;
+      color: #7e879c;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      border-color: #5b647d;
+      background: #1b202c;
+      color: #f3f4f6;
+    }
+
+    .mode-card {
+      border: 1px solid #262b38;
+      background: #10131a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-card:hover {
+      border-color: #424c64;
+      background: #151924;
+    }
+
+    .mode-card.active-classic {
+      border-color: #4f8ff7;
+      background: #131c2e;
+    }
+
+    .mode-card.active-ram2028 {
+      border-color: #dc4c4c;
+      background: #211216;
+      box-shadow: 0 0 14px rgba(220, 76, 76, 0.22);
+    }
+
+    .day-pill {
+      background: linear-gradient(180deg, #1b202c 0%, #12151e 100%);
+      border: 1px solid #353e54;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .pulse-danger {
+      animation: dangerPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 76, 76, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(220, 76, 76, 0.55); }
+    }
+
+    .pulse-purge {
+      animation: purgeGlow 1.8s infinite ease-in-out;
+    }
+
+    @keyframes purgeGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(220, 76, 76, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(220, 76, 76, 0.85); }
+    }
+
+    .scanline {
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.18) 50%,
+        rgba(0, 0, 0, 0.18)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c0e13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282e3d;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a4358;
+    }

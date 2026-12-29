@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAM ALTMAN SIMULATOR — Demographic Transition · AI Monopoly</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== INTRO SCREEN ==================== -->
+  <section id="intro-screen" class="min-h-screen flex flex-col items-center justify-center px-5 py-8 relative">
+    <div class="w-full max-w-md flex flex-col items-center text-center">
+      <!-- Pixel Art Portrait Frame -->
+      <div class="w-24 h-24 rounded-xl bg-[#14171f] border border-[#2a3040] flex items-center justify-center shadow-2xl mb-5 relative overflow-hidden">
+        <div id="intro-avatar" class="w-20 h-20 flex items-center justify-center"></div>
+      </div>
+
+      <!-- Title -->
+      <h1 class="font-mono-tech text-2xl sm:text-3xl font-bold tracking-[0.16em] uppercase mb-2">
+        <span class="text-[#eef0f4]">SAM ALTMAN</span>
+        <span class="text-[#dc4c4c] ml-1.5">SIMULATOR</span>
+      </h1>
+
+      <p class="font-mono-tech text-[11px] sm:text-xs tracking-[0.22em] text-[#6f778c] uppercase mb-5" data-i18n="subtitle">
+        DEMOGRAPHIC TRANSITION · AI MONOPOLY
+      </p>
+
+      <!-- Language Selector -->
+      <div class="flex items-center gap-2.5 mb-5 font-mono-tech">
+        <span class="text-[11px] uppercase tracking-widest text-[#6f778c]" data-i18n="langLabel">ЯЗЫК</span>
+        <button id="intro-lang-en" class="lang-btn" type="button">EN</button>
+        <button id="intro-lang-ru" class="lang-btn active" type="button">RU</button>
+      </div>
+
+      <!-- Rules Text -->
+      <div class="space-y-3 text-xs sm:text-[13px] leading-relaxed text-[#9aa2b6] max-w-sm mb-6 font-mono-tech">
+        <p id="intro-p1"></p>
+        <p id="intro-p2"></p>
+        <p id="intro-p3"></p>
+      </div>
+
+      <!-- Mode Selector (Classic vs Special Level: RAM Crisis 2028) -->
+      <div class="w-full max-w-sm mb-6">
+        <div class="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#6f778c] mb-2" data-i18n="modeSelectLabel">
+          ВЫБЕРИ УРОВЕНЬ
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tech">
+          <button id="btn-mode-classic" type="button" class="mode-card">
+            <div class="text-xs font-bold text-[#eef0f4]" data-i18n="modeClassicTitle">Обычный</div>
+            <div class="text-[10px] text-[#8b93a7] mt-1 leading-snug" data-i18n="modeClassicDesc">Без дедлайна. Спокойный переход к L5.</div>
+          </button>
+          <button id="btn-mode-ram2028" type="button" class="mode-card active-ram2028">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-[#ff8585]" data-i18n="modeRamTitle">🔥 Кризис памяти</span>
+              <span class="text-[9px] px-1 py-0.5 rounded bg-[#dc4c4c]/25 text-[#ff9999]">2028</span>
+            </div>
+            <div class="text-[10px] text-[#c79ea3] mt-1 leading-snug" data-i18n="modeRamDesc">Успей до 1 янв 2028 — иначе суд за ОЗУ!</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button id="btn-start-sim" type="button" class="btn-terminal font-mono-tech text-xs sm:text-sm tracking-[0.18em] uppercase px-7 py-3.5 rounded-md font-semibold">
+        ЗАПУСТИТЬ СИМУЛЯЦИЮ
+      </button>
+
+      <p class="mt-4 text-[11px] text-[#555d70] font-mono-tech" data-i18n="introHint">
+        Управляй капиталом, уровнем ИИ и недовольством населения.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN GAME DASHBOARD ==================== -->
+  <div id="game-screen" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 gap-3 sm:gap-4">
+
+    <!-- Top Header Bar -->
+    <header class="panel px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="hud-avatar" class="w-11 h-11 rounded-lg bg-[#161a24] border border-[#2b3244] flex items-center justify-center shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono-tech font-bold text-sm sm:text-base tracking-wider">
+              SAM ALTMAN <span class="text-[#dc4c4c]">SIM</span>
+            </span>
+            <span id="hud-ai-badge" class="font-mono-tech text-[11px] font-semibold px-2 py-0.5 rounded bg-[#1b2234] border border-[#344263] text-[#7fb0ff]">
+              ИИ L1
+            </span>
+            <!-- Minecraft-style Day Counter + Calendar Date -->
+            <span id="hud-day-badge" class="day-pill font-mono-tech text-[11px] font-bold px-2 py-0.5 rounded text-[#6ce5b0]">
+              ДЕНЬ 1
+            </span>
+            <span id="hud-date" class="font-mono-tech text-xs text-[#9aa2b6]">01.01.2026</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <div id="hud-status-line" class="text-[11px] text-[#788299] truncate font-mono-tech">
+              Переход запущен · Контроль рынка: 0%
+            </div>
+            <span id="hud-deadline-badge" class="hidden font-mono-tech text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#2a1418] border border-[#dc4c4c]/50 text-[#ff8a8a]">
+              🔥 До 01.01.2028: 730 дн.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speed & Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div class="flex items-center bg-[#0c0e14] border border-[#232836] rounded-md p-0.5 font-mono-tech">
+          <button id="btn-pause" type="button" class="px-2.5 py-1 text-xs rounded text-[#9aa2b6] hover:text-white transition" title="Pause">⏸</button>
+          <button id="btn-speed-1" type="button" class="px-2.5 py-1 text-xs rounded bg-[#232a3b] text-white font-semibold transition">1x</button>
+          <button id="btn-speed-2" type="button" class="px-2.5 py-1 text-xs rounded text-[#9aa2b6] hover:text-white transition">2x</button>
+          <button id="btn-speed-4" type="button" class="px-2.5 py-1 text-xs rounded text-[#9aa2b6] hover:text-white transition">4x</button>
+        </div>
+
+        <button id="btn-mute" type="button" class="btn-terminal px-2.5 py-1.5 rounded-md text-xs font-mono-tech" title="Sound">🔊</button>
+        <button id="hud-lang-toggle" type="button" class="btn-terminal px-2.5 py-1.5 rounded-md text-xs font-mono-tech">RU</button>
+        <button id="btn-back-menu" type="button" class="btn-terminal px-2.5 py-1.5 rounded-md text-xs font-mono-tech" data-i18n="menuShort">Меню</button>
+        <button id="btn-restart-top" type="button" class="btn-terminal px-2.5 py-1.5 rounded-md text-xs font-mono-tech" data-i18n="restartShort">Сброс</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
+      <!-- Treasury -->
+      <div id="kpi-cash-card" class="panel p-3 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider text-[#8b93a7]">
+          <span data-i18n="kpiCash">Казна</span>
+          <span class="text-[#3ecf8e]">$B</span>
+        </div>
+        <div id="kpi-cash-val" class="font-mono-tech text-xl sm:text-2xl font-bold text-[#eef0f4] mt-1">$15.0B</div>
+        <div id="kpi-cash-delta" class="font-mono-tech text-[11px] text-[#3ecf8e] mt-0.5">+$0.0B / кв.</div>
+      </div>
+
+      <!-- Credit / Debt -->
+      <div class="panel p-3 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider text-[#8b93a7]">
+          <span data-i18n="kpiDebt">Кредит</span>
+          <span class="text-[#e5a93c]">MAX 100B</span>
+        </div>
+        <div id="kpi-debt-val" class="font-mono-tech text-xl sm:text-2xl font-bold text-[#e5a93c] mt-1">$0.0B</div>
+        <div id="kpi-debt-interest" class="font-mono-tech text-[11px] text-[#8b93a7] mt-0.5">-$0.0B % / кв.</div>
+      </div>
+
+      <!-- Living Population -->
+      <div class="panel p-3 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider text-[#8b93a7]">
+          <span data-i18n="kpiLiving">Живые</span>
+          <span id="kpi-age-val" class="text-[#7fb0ff]">34.0 л.</span>
+        </div>
+        <div id="kpi-living-val" class="font-mono-tech text-xl sm:text-2xl font-bold text-[#eef0f4] mt-1">1,000M</div>
+        <div id="kpi-living-sub" class="font-mono-tech text-[11px] text-[#8b93a7] mt-0.5">Заменено ИИ: 0%</div>
+      </div>
+
+      <!-- Elite -->
+      <div class="panel p-3 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider text-[#8b93a7]">
+          <span data-i18n="kpiElite">Элита</span>
+          <span class="text-[#f5c96b]">10B = 1M</span>
+        </div>
+        <div id="kpi-elite-val" class="font-mono-tech text-xl sm:text-2xl font-bold text-[#f5c96b] mt-1">1.50M</div>
+        <div id="kpi-elite-sub" class="font-mono-tech text-[11px] text-[#8b93a7] mt-0.5">Живёт за счёт казны</div>
+      </div>
+
+      <!-- Unrest -->
+      <div id="kpi-unrest-card" class="panel p-3 flex flex-col justify-between col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-wider text-[#8b93a7]">
+          <span data-i18n="kpiUnrest">Недовольство</span>
+          <span id="kpi-unrest-delta" class="text-[#8b93a7]">+0.0%</span>
+        </div>
+        <div class="flex items-baseline justify-between mt-1">
+          <div id="kpi-unrest-val" class="font-mono-tech text-xl sm:text-2xl font-bold text-[#eef0f4]">12%</div>
+          <span id="kpi-unrest-state" class="font-mono-tech text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#18202c] text-[#8b93a7]">Стабильно</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#1b202b] rounded-full overflow-hidden mt-1.5">
+          <div id="kpi-unrest-bar" class="h-full bg-[#3ecf8e] transition-all duration-300" style="width: 12%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Content Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 flex-1">
+
+      <!-- Left Column: Visual Demographic Matrix + Sectors (7 cols on desktop) -->
+      <div class="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+
+        <!-- Visual Population & Robot Transition Canvas -->
+        <div class="panel p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#3ecf8e] animate-pulse"></span>
+              <h2 class="font-mono-tech text-xs uppercase tracking-widest text-[#c6ccd9] font-semibold" data-i18n="vizTitle">
+                Демографическая матрица перехода
+              </h2>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono-tech text-[#8b93a7]">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-[#4f8ff7]"></span><span data-i18n="legLiving">Живые</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-[#3ecf8e]"></span><span data-i18n="legRobots">Роботы/ИИ</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-[#f5c96b]"></span><span data-i18n="legElite">Элита</span></span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-44 sm:h-52 rounded-lg bg-[#090b10] border border-[#1d2230] overflow-hidden">
+            <canvas id="sim-canvas" class="w-full h-full block"></canvas>
+            <div class="scanline absolute inset-0"></div>
+            <div id="canvas-day-overlay" class="absolute top-2 left-2.5 font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#0c0e14]/85 border border-[#232836] text-[#6ce5b0]">
+              ДЕНЬ 1 · 01.01.2026
+            </div>
+            <div id="canvas-overlay-stat" class="absolute bottom-2 right-2.5 font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#0c0e14]/85 border border-[#232836] text-[#9aa2b6]">
+              Роботизация: 0%
+            </div>
+          </div>
+        </div>
+
+        <!-- Sectors: Replace Humans with AI -->
+        <div class="panel p-3.5 flex-1 flex flex-col gap-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="font-mono-tech text-xs uppercase tracking-widest text-[#c6ccd9] font-semibold" data-i18n="sectorsTitle">
+              Секторы экономики · Замена людей на ИИ
+            </h2>
+            <span id="sectors-total-rev" class="font-mono-tech text-xs text-[#3ecf8e]">
+              Доход ИИ: +$0.0B / кв.
+            </span>
+          </div>
+
+          <div id="sectors-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Dynamically rendered sector cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: AI Evolution, Policy/Access, Credit, Event Log (5 cols on desktop) -->
+      <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+
+        <!-- AI Evolution & Final Purge -->
+        <div class="panel p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono-tech text-xs uppercase tracking-widest text-[#c6ccd9] font-semibold" data-i18n="aiEvoTitle">
+              Эволюция ИИ и Монополия
+            </h2>
+            <span id="ai-level-label" class="font-mono-tech text-xs font-bold text-[#7fb0ff]">L1 / L5</span>
+          </div>
+
+          <!-- L1..L5 Stepper -->
+          <div class="grid grid-cols-5 gap-1.5 font-mono-tech text-[11px]" id="ai-stepper">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div id="ai-next-box" class="subcard p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div id="ai-next-name" class="font-mono-tech text-xs font-semibold text-[#eef0f4]">ИИ L2: Автономные агенты</div>
+              <div id="ai-next-cost" class="font-mono-tech text-xs text-[#f5c96b]">$24.0B</div>
+            </div>
+            <p id="ai-next-desc" class="text-[11px] text-[#8b93a7] leading-snug"></p>
+            <button id="btn-upgrade-ai" type="button" class="btn-terminal btn-gold w-full py-2 px-3 rounded font-mono-tech text-xs font-semibold uppercase tracking-wider mt-1">
+              Улучшить до ИИ L2
+            </button>
+          </div>
+
+          <!-- Endgame Purge Panel (Visible/Active at L5) -->
+          <div id="purge-panel" class="hidden subcard p-3 border-[#dc4c4c]/60 bg-[#1a1014] flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-tech text-xs font-bold text-[#ff7373] uppercase tracking-wider" data-i18n="purgeTitle">
+                ФИНАЛ: ЗАЧИСТКА ЖИВЫХ
+              </span>
+              <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[#dc4c4c]/20 text-[#ff8a8a]">L5 UNLOCKED</span>
+            </div>
+            <p id="purge-desc" class="text-[11px] text-[#c7a5aa] leading-snug"></p>
+            <button id="btn-execute-purge" type="button" class="btn-terminal btn-danger pulse-purge w-full py-2.5 px-3 rounded font-mono-tech text-xs font-bold uppercase tracking-widest mt-1">
+              ПРОВЕСТИ ЗАЧИСТКУ ЖИВЫХ
+            </button>
+          </div>
+        </div>
+
+        <!-- Public AI Access & Compute / PR Controls -->
+        <div class="panel p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono-tech text-xs uppercase tracking-widest text-[#c6ccd9] font-semibold" data-i18n="policyTitle">
+              Доступ к ИИ и Инфраструктура
+            </h2>
+            <span id="compute-badge" class="font-mono-tech text-[11px] text-[#7fb0ff]">GPU: 1.00x</span>
+          </div>
+
+          <!-- Public AI Access Toggle -->
+          <div class="subcard p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-[11px] font-mono-tech">
+              <span class="text-[#c6ccd9]" data-i18n="accessLabel">Доступ населения к ИИ</span>
+              <span id="access-effect-label" class="text-[#dc4c4c]">+Недовольство</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 font-mono-tech text-[11px]">
+              <button id="btn-access-0" type="button" class="btn-terminal py-1.5 px-2 rounded text-center" data-i18n="accessClosed">Закрыт</button>
+              <button id="btn-access-1" type="button" class="btn-terminal py-1.5 px-2 rounded text-center" data-i18n="accessLimited">Базовый</button>
+              <button id="btn-access-2" type="button" class="btn-terminal py-1.5 px-2 rounded text-center" data-i18n="accessOpen">Открытый</button>
+            </div>
+          </div>
+
+          <!-- Infrastructure & PR Action Buttons -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-buy-datacenter" type="button" class="btn-terminal p-2.5 rounded-lg text-left flex flex-col gap-0.5">
+              <div class="flex items-center justify-between w-full font-mono-tech text-[11px] font-semibold">
+                <span data-i18n="dcBtn">Дата-центр</span>
+                <span id="dc-cost" class="text-[#3ecf8e]">$8.0B</span>
+              </div>
+              <span class="text-[10px] text-[#8b93a7]" data-i18n="dcDesc">+25% доход всех ИИ</span>
+            </button>
+
+            <button id="btn-pr-campaign" type="button" class="btn-terminal p-2.5 rounded-lg text-left flex flex-col gap-0.5">
+              <div class="flex items-center justify-between w-full font-mono-tech text-[11px] font-semibold">
+                <span data-i18n="prBtn">PR и Лоббизм</span>
+                <span id="pr-cost" class="text-[#f5c96b]">$4.0B</span>
+              </div>
+              <span class="text-[10px] text-[#8b93a7]" data-i18n="prDesc">-16% недовольства</span>
+            </button>
+          </div>
+
+          <!-- Special Level Action: Confiscate User RAM -->
+          <button id="btn-seize-ram" type="button" class="hidden btn-terminal btn-danger p-2.5 rounded-lg text-left flex items-center justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono-tech text-[11px] font-bold" data-i18n="ramBtn">🔥 Забрать ОЗУ у юзеров</span>
+              <span class="text-[10px] text-[#d9a7ad]" data-i18n="ramDesc">+$12B в казну, но +13% недовольства</span>
+            </div>
+            <span id="ram-count-badge" class="font-mono-tech text-[11px] font-bold text-[#ff9999] shrink-0">0 ТБ</span>
+          </button>
+
+          <!-- Credit Line Controls -->
+          <div class="subcard p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between font-mono-tech text-[11px]">
+              <span class="text-[#c6ccd9]" data-i18n="creditLabel">Кредитная линия (до $100B)</span>
+              <span id="credit-avail" class="text-[#e5a93c]">Доступно: $100B</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 font-mono-tech text-[11px]">
+              <button id="btn-borrow-10" type="button" class="btn-terminal btn-gold py-1.5 px-2 rounded">+10B</button>
+              <button id="btn-borrow-25" type="button" class="btn-terminal btn-gold py-1.5 px-2 rounded">+25B</button>
+              <button id="btn-repay-10" type="button" class="btn-terminal btn-green py-1.5 px-2 rounded" data-i18n="repayBtn">Погасить 10B</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Log -->
+        <div class="panel p-3.5 flex-1 flex flex-col gap-2 min-h-[160px] max-h-[240px]">
+          <div class="flex items-center justify-between">
+            <h2 class="font-mono-tech text-xs uppercase tracking-widest text-[#c6ccd9] font-semibold" data-i18n="logTitle">
+              Хроника перехода
+            </h2>
+            <span class="font-mono-tech text-[10px] text-[#666f84]">LIVE FEED</span>
+          </div>
+          <div id="event-log" class="flex-1 overflow-y-auto space-y-1.5 font-mono-tech text-[11px] pr-1">
+            <!-- Log entries -->
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== RANDOM EVENT MODAL ==================== -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-5 border-[#3d465e] shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <span id="modal-event-tag" class="font-mono-tech text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-[#241b1e] text-[#f07070] border border-[#dc4c4c]/40">
+          КРИЗИС
+        </span>
+        <span id="modal-event-date" class="font-mono-tech text-xs text-[#8b93a7]">ДЕНЬ 120 · 01.05.2026</span>
+      </div>
+      <h3 id="modal-event-title" class="font-mono-tech text-base font-bold text-[#eef0f4]"></h3>
+      <p id="modal-event-body" class="text-xs sm:text-sm text-[#a6aec2] leading-relaxed"></p>
+      <div id="modal-event-choices" class="flex flex-col gap-2 mt-1">
+        <!-- Choice buttons -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENDGAME MODAL (VICTORY / DEFEAT) ==================== -->
+  <div id="end-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-6 border-[#3a4259] shadow-2xl flex flex-col items-center text-center gap-4">
+      <div id="end-avatar" class="w-24 h-24 rounded-xl bg-[#14171f] border border-[#2f3649] flex items-center justify-center overflow-hidden"></div>
+      <div>
+        <div id="end-badge" class="font-mono-tech text-[11px] uppercase tracking-[0.2em] mb-1"></div>
+        <h2 id="end-title" class="font-mono-tech text-2xl font-bold tracking-wider uppercase"></h2>
+      </div>
+      <p id="end-desc" class="text-xs sm:text-sm text-[#a6aec2] leading-relaxed"></p>
+
+      <div id="end-stats" class="w-full grid grid-cols-2 gap-2 text-left font-mono-tech text-xs mt-1">
+        <!-- Final stats -->
+      </div>
+
+      <div class="w-full grid grid-cols-2 gap-2 mt-1">
+        <button id="btn-end-menu" type="button" class="btn-terminal py-3 rounded-md font-mono-tech text-xs font-bold uppercase tracking-wider" data-i18n="menuShort">
+          Меню
+        </button>
+        <button id="btn-play-again" type="button" class="btn-terminal btn-gold py-3 rounded-md font-mono-tech text-xs font-bold uppercase tracking-wider">
+          НОВАЯ СИМУЛЯЦИЯ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 font-mono-tech text-xs px-4 py-2 rounded-md bg-[#181d29] border border-[#3c4660] text-[#eef0f4] shadow-xl"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
